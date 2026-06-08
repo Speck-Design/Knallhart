@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KnallHart Operations — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090b;
+    --panel:#0b0c0f;
+    --card:#101113;
+    --card-hover:#15161a;
+    --row-hover:#0e0f12;
+    --border:rgba(255,255,255,.07);
+    --border-strong:rgba(255,255,255,.12);
+    --nav-active:#2f312e;
+    --text:#f1f2f4;
+    --text-2:#a2a5ab;
+    --text-3:#6a6d73;
+    --text-4:#4d5056;
+    --green:#34c759;
+    --green-bright:#46e06e;
+    --amber:#ff9d2e;
+    --amber-soft:#e9c074;
+    --red:#ff4d45;
+    --red-soft:#ff6f68;
+    --teal:#46c6d8;
+    --sidebar-w:212px;
+    --topbar-h:56px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:#1f2125;border-radius:6px;border:2px solid var(--bg)}
+  ::-webkit-scrollbar-thumb:hover{background:#2a2c30}
+  .tnum{font-variant-numeric:tabular-nums}
+
+  /* ---------- LAYOUT ---------- */
+  .app{display:flex;height:100vh}
+
+  /* Sidebar */
+  .sidebar{
+    width:var(--sidebar-w);flex:0 0 var(--sidebar-w);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    padding:18px 14px;background:var(--panel);
+  }
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 8px 22px}
+  .brand .logo{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(150deg,#3ee06f,#1f9f44);
+    display:flex;align-items:center;justify-content:center;
+    color:#03260f;font-weight:700;font-size:18px;
+    box-shadow:0 2px 12px rgba(52,199,89,.25);
+  }
+  .brand .name{font-weight:700;font-size:15px;letter-spacing:-.2px}
+  .brand .sub{font-size:10px;letter-spacing:1.4px;color:var(--text-3);font-weight:600}
+  nav{display:flex;flex-direction:column;gap:2px;flex:1}
+  .navitem{
+    display:flex;align-items:center;gap:12px;
+    padding:9px 11px;border-radius:9px;color:var(--text-2);
+    cursor:pointer;font-weight:500;font-size:13.5px;
+    transition:background .14s,color .14s;user-select:none;
+  }
+  .navitem svg{width:17px;height:17px;flex:0 0 17px;stroke-width:1.8}
+  .navitem:hover{background:#151619;color:var(--text)}
+  .navitem.active{background:var(--nav-active);color:#fff}
+  .navitem.active svg{color:var(--green)}
+  .user{
+    display:flex;align-items:center;gap:11px;padding:12px 8px 2px;
+    border-top:1px solid var(--border);margin-top:8px;
+  }
+  .avatar{
+    width:32px;height:32px;border-radius:50%;flex:0 0 32px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:600;color:#0b0c0f;
+    background:linear-gradient(145deg,#d8b46a,#a9842f);
+  }
+  .user .u-name{font-weight:600;font-size:13px}
+  .user .u-role{font-size:11px;color:var(--text-3)}
+
+  /* Right side */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .topbar{
+    height:var(--topbar-h);flex:0 0 var(--topbar-h);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:18px;padding:0 22px;
+  }
+  .crumb{font-size:13px;color:var(--text-2);white-space:nowrap}
+  .crumb b{color:var(--text);font-weight:600}
+  .crumb .chev{color:var(--text-4);margin:0 5px}
+  .search{
+    flex:1;max-width:430px;margin:0 auto;position:relative;
+  }
+  .search input{
+    width:100%;background:#0f1013;border:1px solid var(--border);
+    border-radius:9px;padding:8px 12px 8px 34px;color:var(--text);
+    font-family:inherit;font-size:13px;
+  }
+  .search input::placeholder{color:var(--text-3)}
+  .search input:focus{outline:none;border-color:var(--border-strong)}
+  .search .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-3)}
+  .search .kbd{
+    position:absolute;right:9px;top:50%;transform:translateY(-50%);
+    font-size:11px;color:var(--text-3);background:#17181c;
+    border:1px solid var(--border);border-radius:5px;padding:1px 5px;
+  }
+  /* search dropdown */
+  .search-results{
+    position:absolute;top:calc(100% + 7px);left:0;right:0;
+    background:#0e0f12;border:1px solid var(--border-strong);border-radius:11px;
+    box-shadow:0 18px 48px rgba(0,0,0,.55);padding:6px;z-index:50;
+    max-height:380px;overflow-y:auto;display:none;
+  }
+  .search-results.open{display:block}
+  .sr-group{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--text-4);
+    font-weight:600;padding:9px 10px 5px}
+  .sr-item{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;
+    cursor:pointer;transition:background .1s}
+  .sr-item:hover,.sr-item.active{background:#191b1f}
+  .sr-ico{width:26px;height:26px;border-radius:7px;flex:0 0 26px;display:flex;align-items:center;
+    justify-content:center;background:#1c1e22;color:var(--text-2)}
+  .sr-ico svg{width:14px;height:14px;stroke-width:1.9}
+  .sr-main{min-width:0;flex:1}
+  .sr-title{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sr-sub{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sr-title mark,.sr-sub mark{background:rgba(52,199,89,.28);color:#cfeed8;border-radius:3px;padding:0 1px}
+  .sr-tag{margin-left:auto;flex:0 0 auto}
+  .sr-empty{padding:20px 12px;text-align:center;color:var(--text-3);font-size:13px}
+  @keyframes flashrow{0%{background:rgba(52,199,89,.22)}100%{background:transparent}}
+  tr.flash td{animation:flashrow 1.6s ease}
+  .node{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 7px var(--green)}
+  .clock{font-size:12.5px;color:var(--text-2);white-space:nowrap;text-align:right;line-height:1.3}
+
+  .content{flex:1;overflow-y:auto;overflow-x:hidden}
+  .screen{display:none;padding:34px 30px 60px}
+  .screen.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* headings */
+  .h1{font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1}
+  .page-head{display:flex;align-items:baseline;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+  .page-sub{color:var(--text-3);font-size:14px}
+  .eyebrow{font-size:11px;letter-spacing:1.3px;font-weight:600;color:var(--text-3);text-transform:uppercase}
+
+  /* pills */
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;
+    padding:3px 10px;border-radius:20px;line-height:1.2;white-space:nowrap}
+  .pill.green{background:rgba(52,199,89,.14);color:var(--green-bright)}
+  .pill.red{background:rgba(255,77,69,.15);color:var(--red-soft)}
+  .pill.amber{background:rgba(255,157,46,.13);color:var(--amber-soft)}
+  .pill.teal{background:rgba(70,198,216,.14);color:var(--teal)}
+  .pill.gray{background:#1d1f23;color:var(--text-2)}
+
+  .btn{background:var(--green);color:#04270f;border:none;border-radius:9px;
+    padding:9px 16px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;
+    transition:filter .15s,transform .05s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#17181c;color:var(--text);border:1px solid var(--border)}
+  .btn.ghost:hover{background:#202227;filter:none}
+
+  /* KPI cards */
+  .kpis{display:grid;gap:16px;margin-bottom:30px}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px 20px}
+  .kpi .label{font-size:11px;letter-spacing:1.1px;font-weight:600;color:var(--text-3);text-transform:uppercase}
+  .kpi .big{font-size:30px;font-weight:600;letter-spacing:-.5px;margin-top:8px}
+  .kpi .big.huge{font-size:54px;font-weight:600;letter-spacing:-2px;line-height:1}
+  .delta{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600}
+  .delta.up{color:var(--green)} .delta.down{color:var(--red)} .delta.warn{color:var(--amber)}
+  .muted{color:var(--text-3);font-size:12px}
+
+  .spark{height:54px;width:100%}
+
+  /* tables */
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:13px;overflow:hidden}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 20px 12px}
+  .panel-head h3{font-size:16px;font-weight:600}
+  table{width:100%;border-collapse:collapse}
+  thead th{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--text-3);
+    text-align:left;font-weight:600;padding:11px 16px;border-bottom:1px solid var(--border)}
+  tbody td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr{cursor:default;transition:background .12s}
+  tbody tr:hover{background:var(--row-hover)}
+  .id{color:var(--text-2);font-size:12.5px;letter-spacing:.2px}
+  .sub-line{color:var(--text-3);font-size:12px;margin-top:2px}
+
+  .tech{display:flex;align-items:center;gap:8px}
+  .tech .ta{width:24px;height:24px;border-radius:50%;font-size:10px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;color:#0b0c0f}
+
+  /* filter chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+  .chip{padding:6px 13px;border-radius:20px;background:transparent;border:1px solid var(--border);
+    color:var(--text-2);font-size:12.5px;font-weight:500;cursor:pointer;transition:.13s}
+  .chip:hover{border-color:var(--border-strong);color:var(--text)}
+  .chip.active{background:#34363a;border-color:transparent;color:#fff}
+
+  .tabs{display:flex;gap:22px;border-bottom:1px solid var(--border);margin-bottom:6px}
+  .tab{padding:10px 0;font-size:13.5px;color:var(--text-3);cursor:pointer;font-weight:500;
+    border-bottom:2px solid transparent;margin-bottom:-1px;transition:.13s}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:#fff;border-color:var(--green)}
+
+  /* dispatch split */
+  .split{display:grid;grid-template-columns:1fr 360px;gap:0;height:100%}
+  .split .left{overflow-y:auto;padding-right:24px;border-right:1px solid var(--border)}
+  .split .right{overflow-y:auto;padding-left:24px}
+  .list-tr{cursor:pointer}
+  .list-tr.sel{background:#0c1a0f;box-shadow:inset 3px 0 0 var(--green)}
+  .list-tr.sel:hover{background:#0c1a0f}
+
+  .detail-block{margin-top:18px}
+  .detail-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 4px}
+  .flowstep{font-size:12px;font-weight:600;padding:4px 11px;border-radius:18px}
+  .flowstep.done{background:#1d1f23;color:var(--text-2)}
+  .flowstep.cur{background:rgba(52,199,89,.16);color:var(--green-bright)}
+  .flow-bar{height:4px;background:#1a1c20;border-radius:3px;margin-top:10px;overflow:hidden}
+  .flow-bar i{display:block;height:100%;width:66%;background:var(--green);border-radius:3px}
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .meta{background:#0c0d10;border:1px solid var(--border);border-radius:11px;padding:13px 14px}
+  .meta .k{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--text-3);font-weight:600}
+  .meta .v{font-size:13.5px;font-weight:600;margin-top:6px;line-height:1.35}
+  .meta .v small{display:block;font-weight:400;color:var(--text-3);font-size:11.5px;margin-top:3px}
+  .hs{font-size:24px;font-weight:700}
+
+  /* Up next cards */
+  .upnext-head{display:flex;align-items:center;justify-content:space-between;margin:34px 0 16px}
+  .upnext-head .t{display:flex;align-items:baseline;gap:14px}
+  .upnext-head .t .h2{font-size:26px;font-weight:700;letter-spacing:-.6px}
+  .cards2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tcard{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:18px 20px;
+    cursor:pointer;transition:.14s}
+  .tcard:hover{background:var(--card-hover);border-color:var(--border-strong);transform:translateY(-1px)}
+  .tcard .row1{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .tcard .tags{display:flex;gap:7px}
+  .tcard .title{font-size:18px;font-weight:600;margin-bottom:12px}
+  .tcard .cust{font-weight:500} .tcard .addr{color:var(--text-3);font-size:12.5px;margin-top:2px}
+
+  /* Units list */
+  .units-split{display:grid;grid-template-columns:380px 1fr;gap:0;height:100%}
+  .units-list{overflow-y:auto;padding-right:20px;border-right:1px solid var(--border)}
+  .unit-row{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:11px;
+    cursor:pointer;transition:.12s;margin-bottom:2px}
+  .unit-row:hover{background:#101114}
+  .unit-row.sel{background:#0c1a0f;box-shadow:inset 0 0 0 1px rgba(52,199,89,.5)}
+  .status-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+  .sd-green{background:var(--green)} .sd-amber{background:var(--amber)} .sd-red{background:var(--red)}
+  .unit-row .u-id{font-size:13px;color:var(--text);font-weight:500}
+  .unit-row .u-meta{font-size:12px;color:var(--text-3);margin-top:2px}
+  .unit-row .u-score{margin-left:auto;font-size:15px;font-weight:600;color:var(--text-2)}
+  .units-detail{overflow-y:auto;padding-left:26px}
+
+  /* Repair kanban */
+  .kanban{display:flex;gap:14px;overflow-x:auto;padding-bottom:14px}
+  .col{flex:0 0 220px;min-width:220px}
+  .col-head{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 4px;
+    border-bottom:1px solid var(--border);margin-bottom:14px}
+  .col-head .ct{font-size:16px;font-weight:600}
+  .col-head .cn{font-size:13px;color:var(--text-3);font-weight:600}
+  .col-head .cd{font-size:11px;color:var(--text-4);margin-top:2px}
+  .kcard{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:14px;
+    margin-bottom:12px;cursor:grab;transition:.14s}
+  .kcard:hover{background:var(--card-hover);border-color:var(--border-strong);transform:translateY(-2px)}
+  .kcard.dragging{opacity:.4;cursor:grabbing;transform:none;border-style:dashed}
+  .col-body{min-height:90px;border-radius:11px;transition:background .12s,box-shadow .12s;padding:1px}
+  .col.drag-over .col-body{background:rgba(52,199,89,.06);box-shadow:inset 0 0 0 1.5px rgba(52,199,89,.45)}
+  .col-empty{border:1.5px dashed var(--border);border-radius:11px;padding:18px 10px;text-align:center;
+    color:var(--text-4);font-size:12px}
+  .kcard .kid{font-size:11.5px;color:var(--text-3);margin-bottom:8px}
+  .kcard .ktitle{font-size:14px;font-weight:600;line-height:1.3;margin-bottom:14px}
+  .kcard .krow{display:flex;align-items:center;gap:8px}
+  .kcard .ka{width:22px;height:22px;border-radius:50%;font-size:9.5px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;color:#0b0c0f}
+  .kcard .kname{font-size:12px;color:var(--text-2)}
+  .kcard .kage{margin-left:auto;font-size:12px;color:var(--text-3)}
+  .kcard .keta{border-top:1px solid var(--border);margin-top:13px;padding-top:11px;
+    font-size:12px;color:var(--text-3)}
+  .kcard .keta b{color:var(--green);font-weight:600}
+
+  .av-pri{background:linear-gradient(145deg,#f0a0c0,#c25c8a)}
+  .av-tyl{background:linear-gradient(145deg,#7fd8c8,#3a9f8c)}
+  .av-dia{background:linear-gradient(145deg,#8fb4f0,#4a78c8)}
+  .av-wes{background:linear-gradient(145deg,#b9a0f0,#7a5cc8)}
+  .av-sof{background:linear-gradient(145deg,#f0c98f,#c8954a)}
+  .av-jam{background:linear-gradient(145deg,#9fdc8f,#5ab84a)}
+  .av-jc{background:linear-gradient(145deg,#9fdc8f,#5ab84a)}
+  .av-yuk{background:linear-gradient(145deg,#f0b48f,#c8744a)}
+
+  .right-rail-empty{color:var(--text-3);font-size:13px;padding:40px 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">K</div>
+      <div>
+        <div class="name">KnallHart</div>
+        <div class="sub">OPERATIONS</div>
+      </div>
+    </div>
+    <nav id="nav">
+      <div class="navitem active" data-screen="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Overview
+      </div>
+      <div class="navitem" data-screen="dispatch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 3v18"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+        Dispatch
+      </div>
+      <div class="navitem" data-screen="inventory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg>
+        Inventory
+      </div>
+      <div class="navitem" data-screen="units">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M8 14h.01M12 14h4"/></svg>
+        Units
+      </div>
+      <div class="navitem" data-screen="repair">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        Repair cycle
+      </div>
+      <div class="navitem" data-screen="erp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        ERP
+      </div>
+    </nav>
+    <div class="user">
+      <div class="avatar">AM</div>
+      <div>
+        <div class="u-name">Astrid Mueller</div>
+        <div class="u-role">Ops Director · PHX</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb"><b>Astrid</b><span class="chev">›</span><span id="crumb-page">Overview</span></div>
+      <div class="search">
+        <span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+        <input placeholder="Search tickets, units, customers" />
+        <span class="kbd">⌘K</span>
+        <div class="search-results" id="search-results"></div>
+      </div>
+      <div class="node"><span class="dot"></span> Live · Phoenix node</div>
+      <div class="clock">Sat, May 9 · 11:47<br>MST</div>
+    </header>
+
+    <div class="content">
+
+      <!-- ========== OVERVIEW ========== -->
+      <section class="screen active" id="overview">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px">
+          <span class="pill green">● LIVE OPERATIONS</span>
+          <span class="muted">updated 4 sec ago</span>
+        </div>
+
+        <div class="kpis" style="grid-template-columns:1.4fr 1fr 1fr">
+          <div class="kpi">
+            <div class="label">Recurring Revenue</div>
+            <div class="big huge tnum">$248,430</div>
+            <div style="display:flex;gap:14px;align-items:flex-end;margin-top:10px">
+              <div style="flex:0 0 auto">
+                <div class="delta up">▲ 4.7%</div>
+                <div class="muted" style="max-width:90px;margin-top:6px">MRR · across 1,284 active units</div>
+              </div>
+              <svg class="spark" viewBox="0 0 260 54" preserveAspectRatio="none">
+                <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34c759" stop-opacity=".35"/><stop offset="1" stop-color="#34c759" stop-opacity="0"/></linearGradient></defs>
+                <path d="M0,44 L26,42 52,40 78,38 104,33 130,30 156,25 182,22 208,16 234,12 260,8" fill="none" stroke="#34c759" stroke-width="2"/>
+                <path d="M0,44 L26,42 52,40 78,38 104,33 130,30 156,25 182,22 208,16 234,12 260,8 L260,54 L0,54 Z" fill="url(#g1)"/>
+              </svg>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="label">Active Units</div>
+            <div class="big tnum" style="font-size:40px">1,284</div>
+            <div class="delta up" style="margin-top:6px">▲ 2.4% <span class="muted" style="font-weight:400">vs. last month</span></div>
+            <svg class="spark" style="height:40px;margin-top:8px" viewBox="0 0 200 40" preserveAspectRatio="none">
+              <path d="M0,34 L25,33 50,31 75,30 100,27 125,25 150,22 175,18 200,14" fill="none" stroke="#34c759" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="kpi">
+            <div class="label">Open Tickets</div>
+            <div class="big tnum" style="font-size:40px">47</div>
+            <div class="delta down" style="margin-top:6px">▼ 8.0% <span class="muted" style="font-weight:400">9 unassigned</span></div>
+            <svg class="spark" style="height:40px;margin-top:8px" viewBox="0 0 200 40" preserveAspectRatio="none">
+              <path d="M0,12 L25,16 50,14 75,20 100,18 125,24 150,22 175,28 200,30" fill="none" stroke="#ff9d2e" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="upnext-head">
+          <div class="t">
+            <span class="h2">Up next</span>
+            <span class="muted">upcoming and in-flight tickets · today</span>
+          </div>
+          <button class="btn ghost" onclick="go('dispatch')">Open dispatch board →</button>
+        </div>
+        <div class="cards2">
+          <div class="tcard" onclick="go('dispatch');selectTicket('T-58217')">
+            <div class="row1">
+              <div class="tags"><span class="pill green">En Route</span><span class="pill red">Critical</span></div>
+              <span class="id">T–58217</span>
+            </div>
+            <div class="title">No cooling</div>
+            <div class="cust">Marisol Tejada</div>
+            <div class="addr">1576 Coral Reef Way</div>
+          </div>
+          <div class="tcard" onclick="go('dispatch');selectTicket('T-58220')">
+            <div class="row1">
+              <div class="tags"><span class="pill teal">Scheduled</span><span class="pill amber">High</span></div>
+              <span class="id">T–58220</span>
+            </div>
+            <div class="title">Replacement install</div>
+            <div class="cust">Theron Aldridge</div>
+            <div class="addr">4413 Bayou Pine Ct</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== DISPATCH ========== -->
+      <section class="screen" id="dispatch" style="padding-bottom:0">
+        <div class="split">
+          <div class="left">
+            <div class="page-head" style="margin-bottom:14px"><span class="h1">Dispatch</span></div>
+            <div class="tabs" id="disp-tabs">
+              <div class="tab active" data-f="all">All</div>
+              <div class="tab" data-f="open">Open</div>
+              <div class="tab" data-f="inflight">In flight</div>
+              <div class="tab" data-f="closed">Closed</div>
+              <div style="margin-left:auto;align-self:center" class="muted" id="disp-count">12 tickets</div>
+            </div>
+            <table>
+              <thead><tr><th>Ticket</th><th>Issue</th><th>Customer</th><th>Tech</th></tr></thead>
+              <tbody id="disp-body"></tbody>
+            </table>
+          </div>
+          <div class="right" id="disp-detail"></div>
+        </div>
+      </section>
+
+      <!-- ========== INVENTORY ========== -->
+      <section class="screen" id="inventory">
+        <div class="page-head">
+          <span class="h1">Inventory</span>
+          <span class="page-sub">18 SKUs across 3 warehouses</span>
+          <button class="btn" style="margin-left:auto">Reserve for ticket</button>
+        </div>
+        <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+          <div class="kpi"><div class="label">On hand</div><div class="big tnum">795</div></div>
+          <div class="kpi"><div class="label">Reserved</div><div class="big tnum">67</div></div>
+          <div class="kpi"><div class="label">Low / Critical</div><div class="big tnum" style="color:var(--amber)">4</div></div>
+          <div class="kpi"><div class="label">In transit · POs</div><div class="big tnum">3</div></div>
+        </div>
+        <div class="chips" id="inv-chips">
+          <div class="chip active" data-c="all">All</div>
+          <div class="chip" data-c="Condensers">Condensers</div>
+          <div class="chip" data-c="Air handlers">Air handlers</div>
+          <div class="chip" data-c="Package units">Package units</div>
+          <div class="chip" data-c="Thermostats">Thermostats</div>
+          <div class="chip" data-c="Compressors">Compressors</div>
+          <div class="chip" data-c="Coils">Coils</div>
+          <div class="chip" data-c="Motors">Motors</div>
+          <div class="chip" data-c="Filters">Filters</div>
+          <div class="chip" data-c="Service parts">Service parts</div>
+        </div>
+        <div class="panel">
+          <table>
+            <thead><tr><th>SKU</th><th>Item</th><th>Category</th><th>Location</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Reorder at</th></tr></thead>
+            <tbody id="inv-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========== UNITS ========== -->
+      <section class="screen" id="units" style="padding-bottom:0">
+        <div class="units-split">
+          <div class="units-list">
+            <div class="page-head" style="margin-bottom:18px"><span class="h1">Asset fleet</span></div>
+            <div class="muted" style="margin-bottom:14px">16 units</div>
+            <div id="units-body"></div>
+          </div>
+          <div class="units-detail" id="units-detail"></div>
+        </div>
+      </section>
+
+      <!-- ========== REPAIR CYCLE ========== -->
+      <section class="screen" id="repair">
+        <div class="page-head"><span class="h1">Repair cycle</span><span class="page-sub">units in the warehouse rebuild line</span></div>
+        <p class="muted" style="margin:-16px 0 24px">Pulled-from-field assets flow left → right; a unit ready to redeploy returns to inventory.</p>
+        <div class="kanban" id="kanban"></div>
+      </section>
+
+      <!-- ========== ERP ========== -->
+      <section class="screen" id="erp">
+        <div class="page-head"><span class="h1">ERP</span><span class="page-sub">billing · customer accounts · sourcing</span></div>
+        <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+          <div class="kpi"><div class="label">MRR</div><div class="big tnum">$248,430</div></div>
+          <div class="kpi"><div class="label">Past-due accounts</div><div class="big tnum" style="color:var(--amber)">4</div></div>
+          <div class="kpi"><div class="label">Open POs</div><div class="big tnum">3</div></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Customer accounts</h3><span class="muted">12 accounts · billing on the 1st</span></div>
+          <table>
+            <thead><tr><th>Customer</th><th>Site</th><th>Plan</th><th>Active units</th><th>Since</th><th>Status</th></tr></thead>
+            <tbody id="erp-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const tickets = [
+  {id:"T-58219", issue:"Reduced cooling capacity", unit:"KH-A01307", prio:"High", cust:"Devon Mathis", loc:"Round Rock TX 78664", tech:"Diane", ti:"DO", av:"av-dia", state:"inflight",
+    status:["New","Scheduled","Assigned"], opened:"2026-05-09 08:14", upd:"11m ago", addr:"1820 Cedar Hollow Dr, Round Rock FL", plan:"Essential", since:"2024-08", unitName:"Knallhart Kore 48 · 4T", health:71, hstate:"Under Review"},
+  {id:"T-58217", issue:"No cooling", unit:"KH-A01231", prio:"Critical", cust:"Marisol Tejada", loc:"Sarasota FL 34231", tech:"Tyler", ti:"TB", av:"av-tyl", state:"inflight",
+    status:["New","Scheduled","Assigned"], opened:"2026-05-09 09:02", upd:"2m ago", addr:"1576 Coral Reef Way, Sarasota FL 34231", plan:"Essential", since:"2024-06", unitName:"Knallhart Aero 30 · 2.5T", health:62, hstate:"Needs Repair"},
+  {id:"T-58220", issue:"Replacement install", unit:"KH-A00742", prio:"High", cust:"Theron Aldridge", loc:"St. Petersburg FL 33712", tech:"Jamal", ti:"JC", av:"av-jam", state:"open",
+    status:["New","Scheduled"], opened:"2026-05-09 10:30", upd:"just now", addr:"4413 Bayou Pine Ct, St. Petersburg FL 33712", plan:"Comfort+", since:"2023-09", unitName:"Knallhart Vega 60 · 5T", health:80, hstate:"Nominal"},
+  {id:"T-58214", issue:"Smart sensor offline", unit:"KH-A01544", prio:"Low", cust:"Yuki Brennan", loc:"Mesa AZ 85204", tech:"Yuki", ti:"YK", av:"av-yuk", state:"open",
+    status:["New"], opened:"2026-05-09 07:50", upd:"1h ago", addr:"77 Saguaro Bend, Mesa AZ 85204", plan:"Comfort+", since:"2022-05", unitName:"Knallhart Aero 24 · 2T", health:99, hstate:"Nominal"},
+  {id:"T-58211", issue:"Annual maintenance", unit:"KH-A01284", prio:"Low", cust:"Annika Vogel", loc:"Tempe AZ 85283", tech:"Diane", ti:"DO", av:"av-dia", state:"open",
+    status:["New","Scheduled"], opened:"2026-05-08 16:20", upd:"19h ago", addr:"4218 Mesquite Trail, Tempe AZ 85283", plan:"Comfort+", since:"2024-03", unitName:"Knallhart Kore 36 · 3T", health:94, hstate:"Nominal"},
+  {id:"T-58208", issue:"Refrigerant low pressure", unit:"KH-A00871", prio:"High", cust:"Hudson Vance", loc:"Chandler AZ 85225", tech:"Sofia", ti:"SC", av:"av-sof", state:"inflight",
+    status:["New","Scheduled","Assigned"], opened:"2026-05-08 13:05", upd:"4h ago", addr:"309 Coppertree Ln, Chandler AZ 85225", plan:"Essential", since:"2021-11", unitName:"Knallhart Vega 48 · 4T", health:84, hstate:"Nominal"},
+  {id:"T-58205", issue:"Thermostat replacement", unit:"KH-A01112", prio:"Low", cust:"Roman Iverson", loc:"Gilbert AZ 85234", tech:"Wes", ti:"WH", av:"av-wes", state:"closed",
+    status:["New","Scheduled","Assigned"], opened:"2026-05-07 11:00", upd:"2d ago", addr:"55 Heritage Pt, Gilbert AZ 85234", plan:"Comfort+", since:"2023-02", unitName:"Knallhart Aero 36 · 3T", health:96, hstate:"Nominal"},
+  {id:"T-58201", issue:"Drain pan overflow", unit:"KH-A00984", prio:"High", cust:"Linnea Park", loc:"Tampa FL 33647", tech:"Tyler", ti:"TB", av:"av-tyl", state:"closed",
+    status:["New","Scheduled","Assigned"], opened:"2026-05-06 09:40", upd:"3d ago", addr:"906 Sandhill Crane Way, Tampa FL 33647", plan:"Comfort+", since:"2023-11", unitName:"Knallhart Kore 42 · 3.5T", health:88, hstate:"Nominal"},
+];
+
+const inventory = [
+  {sku:"KH–AE36–CND", item:"Aero 36 condenser · 3T", cat:"Condensers", loc:"Phoenix · A-3-12", oh:14, rs:3, av:11, re:8},
+  {sku:"KH–K048–CND", item:"Kore 48 condenser · 4T", cat:"Condensers", loc:"Phoenix · A-3-14", oh:6, rs:2, av:4, re:6, low:true},
+  {sku:"KH–V060–CND", item:"Vega 60 condenser · 5T", cat:"Condensers", loc:"Mesa · B-1-04", oh:9, rs:1, av:8, re:5},
+  {sku:"KH–AH30–AHU", item:"Air handler 2.5T", cat:"Air handlers", loc:"Phoenix · A-2-08", oh:22, rs:5, av:17, re:10},
+  {sku:"KH–PK40–PKG", item:"Package unit 4T", cat:"Package units", loc:"Tampa · C-1-02", oh:5, rs:1, av:4, re:6, low:true},
+  {sku:"KH–TS21–THM", item:"Smart thermostat g2", cat:"Thermostats", loc:"Phoenix · A-1-22", oh:140, rs:12, av:128, re:40},
+  {sku:"KH–CMP48–CMP", item:"Scroll compressor 4T", cat:"Compressors", loc:"Mesa · B-2-11", oh:3, rs:2, av:1, re:4, low:true},
+  {sku:"KH–CMP60–CMP", item:"Scroll compressor 5T", cat:"Compressors", loc:"Mesa · B-2-12", oh:7, rs:0, av:7, re:4},
+  {sku:"KH–COIL36–COI", item:"Evaporator coil 3T", cat:"Coils", loc:"Phoenix · A-4-05", oh:18, rs:4, av:14, re:8},
+  {sku:"KH–COIL48–COI", item:"Condenser coil 4T", cat:"Coils", loc:"Phoenix · A-4-07", oh:2, rs:1, av:1, re:5, low:true},
+  {sku:"KH–MTR–ECM", item:"ECM blower motor", cat:"Motors", loc:"Tampa · C-2-09", oh:31, rs:6, av:25, re:12},
+  {sku:"KH–FLT–MERV13", item:"MERV-13 filter 20x25", cat:"Filters", loc:"Phoenix · A-1-30", oh:260, rs:18, av:242, re:80},
+  {sku:"KH–TXV–R410", item:"TXV valve R-410A", cat:"Service parts", loc:"Mesa · B-3-01", oh:44, rs:7, av:37, re:20},
+  {sku:"KH–CAP–45/5", item:"Dual run capacitor", cat:"Service parts", loc:"Phoenix · A-1-18", oh:88, rs:9, av:79, re:30},
+];
+
+const units = [
+  {id:"KH-A01284", cust:"Annika Vogel", status:"Active", dot:"sd-green", score:94, model:"Knallhart Kore 36 · 3T", addr:"4218 Mesquite Trail, Tempe AZ 85283", mrr:189, plan:"Comfort+", installed:"2024-03-09", ton:3, warranty:true, tags:[["Active","green"]]},
+  {id:"KH-A01307", cust:"Devon Mathis", status:"Under Service Review", dot:"sd-amber", score:71, model:"Knallhart Kore 48 · 4T", addr:"1820 Cedar Hollow Dr, Round Rock TX 78664", mrr:219, plan:"Essential", installed:"2024-08-22", ton:4, warranty:true, tags:[["Under Service Review","amber"],["Warranty · Active","gray"]]},
+  {id:"KH-A00984", cust:"Linnea Park", status:"Active", dot:"sd-green", score:88, model:"Knallhart Kore 42 · 3.5T", addr:"906 Sandhill Crane Way, Tampa FL 33647", mrr:205, plan:"Comfort+", installed:"2023-11-14", ton:3.5, warranty:true, tags:[["Active","green"]]},
+  {id:"KH-A01112", cust:"Roman Iverson", status:"Active", dot:"sd-green", score:96, model:"Knallhart Aero 36 · 3T", addr:"55 Heritage Pt, Gilbert AZ 85234", mrr:175, plan:"Comfort+", installed:"2023-02-01", ton:3, warranty:false, tags:[["Active","green"]]},
+  {id:"KH-A01544", cust:"Yuki Brennan", status:"Active", dot:"sd-green", score:99, model:"Knallhart Aero 24 · 2T", addr:"77 Saguaro Bend, Mesa AZ 85204", mrr:159, plan:"Comfort+", installed:"2022-05-19", ton:2, warranty:false, tags:[["Active","green"]]},
+  {id:"KH-A01231", cust:"Marisol Tejada", status:"Needs Repair", dot:"sd-red", score:62, model:"Knallhart Aero 30 · 2.5T", addr:"1576 Coral Reef Way, Sarasota FL 34231", mrr:169, plan:"Essential", installed:"2024-06-03", ton:2.5, warranty:true, tags:[["Needs Repair","red"]]},
+  {id:"KH-A00871", cust:"Hudson Vance", status:"Active", dot:"sd-amber", score:84, model:"Knallhart Vega 48 · 4T", addr:"309 Coppertree Ln, Chandler AZ 85225", mrr:229, plan:"Essential", installed:"2021-11-08", ton:4, warranty:false, tags:[["Active","green"]]},
+  {id:"KH-A01622", cust:"Priya Anand", status:"Active", dot:"sd-green", score:91, model:"Knallhart Kore 42 · 3.5T", addr:"412 Willow Bend, Tempe AZ 85281", mrr:199, plan:"Comfort+", installed:"2023-07-30", ton:3.5, warranty:true, tags:[["Active","green"]]},
+];
+
+const kanban = [
+  {title:"Intake", n:1, desc:"Pulled from field", cards:[
+    {id:"KH-A01489", t:"Coil leak suspected", who:"Priya", wi:"PS", av:"av-pri", age:"4h", eta:"—"}]},
+  {title:"Diagnose", n:1, desc:"Bench inspection", cards:[
+    {id:"KH-A01231", t:"Compressor short-cycling", who:"Tyler", wi:"TB", av:"av-tyl", age:"2d", eta:"Tomorrow"}]},
+  {title:"Parts", n:2, desc:"Awaiting / installing", cards:[
+    {id:"KH-A01307", t:"TXV replacement", who:"Diane", wi:"DO", av:"av-dia", age:"3d", eta:"Mon 5/11"},
+    {id:"KH-A01622", t:"Coil + drain pan", who:"Wes", wi:"WH", av:"av-wes", age:"2d", eta:"Tue 5/12"}]},
+  {title:"Rebuild", n:1, desc:"Repair + reseal", cards:[
+    {id:"KH-A00871", t:"ECM module + control board", who:"Sofia", wi:"SC", av:"av-sof", age:"6d", eta:"Wed 5/13"}]},
+  {title:"QA", n:2, desc:"Pressure + run", cards:[
+    {id:"KH-A00742", t:"Full rebuild post-warranty", who:"Jamal", wi:"JC", av:"av-jc", age:"1d", eta:"Today", today:true},
+    {id:"KH-A01112", t:"Refrigerant migration test", who:"Priya", wi:"PS", av:"av-pri", age:"1d", eta:"Today", today:true}]},
+];
+
+const accounts = [
+  {cust:"Annika Vogel", site:"4218 Mesquite Trail, Tempe AZ 85283", plan:"Comfort+", planc:"teal", units:1, since:"2024-03", status:"Current", sc:"green"},
+  {cust:"Devon Mathis", site:"1820 Cedar Hollow Dr, Round Rock TX 78664", plan:"Essential", planc:"gray", units:1, since:"2024-08", status:"Past due", sc:"amber"},
+  {cust:"Linnea Park", site:"906 Sandhill Crane Way, Tampa FL 33647", plan:"Comfort+", planc:"teal", units:1, since:"2023-11", status:"Current", sc:"green"},
+  {cust:"Roman Iverson", site:"55 Heritage Pt, Gilbert AZ 85234", plan:"Comfort+", planc:"teal", units:1, since:"2023-02", status:"Current", sc:"green"},
+  {cust:"Yuki Brennan", site:"77 Saguaro Bend, Mesa AZ 85204", plan:"Comfort+", planc:"teal", units:1, since:"2022-05", status:"Current", sc:"green"},
+  {cust:"Marisol Tejada", site:"1576 Coral Reef Way, Sarasota FL 34231", plan:"Essential", planc:"gray", units:1, since:"2024-06", status:"Past due", sc:"amber"},
+  {cust:"Hudson Vance", site:"309 Coppertree Ln, Chandler AZ 85225", plan:"Essential", planc:"gray", units:1, since:"2021-11", status:"Current", sc:"green"},
+  {cust:"Theron Aldridge", site:"4413 Bayou Pine Ct, St. Petersburg FL 33712", plan:"Comfort+", planc:"teal", units:2, since:"2023-09", status:"Current", sc:"green"},
+];
+
+/* ---------------- RENDER ---------------- */
+const $ = s => document.querySelector(s);
+const crumbMap = {overview:"Overview", dispatch:"Dispatch board", inventory:"Inventory", units:"Units", repair:"Repair cycle", erp:"ERP · Billing"};
+function scoreColor(s){return s>=90?"var(--green)":s>=75?"var(--amber-soft)":"var(--red-soft)"}
+
+function go(screen){
+  document.querySelectorAll('.navitem').forEach(n=>n.classList.toggle('active', n.dataset.screen===screen));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===screen));
+  $('#crumb-page').textContent = crumbMap[screen];
+  $('.content').scrollTop = 0;
+}
+document.querySelectorAll('.navitem').forEach(n=>n.addEventListener('click',()=>go(n.dataset.screen)));
+
+/* Dispatch */
+let dispFilter='all';
+function renderDispatch(){
+  const rows = tickets.filter(t=>dispFilter==='all'||t.state===dispFilter);
+  $('#disp-count').textContent = rows.length+' tickets';
+  $('#disp-body').innerHTML = rows.map(t=>`
+    <tr class="list-tr ${t.id===selTicket?'sel':''}" onclick="selectTicket('${t.id}')">
+      <td><span class="id">${t.id.replace('-','–')}</span></td>
+      <td><div style="font-weight:500">${t.issue}</div><div class="sub-line">${t.unit.replace('-','–')}</div>
+          <span class="pill ${t.prio==='Critical'?'red':t.prio==='High'?'amber':'gray'}" style="margin-top:6px">${t.prio}</span></td>
+      <td>${t.cust}<div class="sub-line">${t.loc}</div></td>
+      <td><div class="tech"><span class="ta ${t.av}">${t.ti}</span>${t.tech}</div></td>
+    </tr>`).join('');
+}
+let selTicket='T-58217';
+function selectTicket(id){
+  selTicket=id; renderDispatch();
+  const t = tickets.find(x=>x.id===id);
+  const flow = t.status.map((s,i)=>`<span class="flowstep ${i===t.status.length-1?'cur':'done'}">${s}</span>${i<t.status.length-1?'<span style="color:var(--text-4)">›</span>':''}`).join('');
+  $('#disp-detail').innerHTML=`
+    <div class="detail-block">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div class="tags" style="display:flex;gap:7px">
+          <span class="pill green">En Route</span>
+          <span class="pill ${t.prio==='Critical'?'red':t.prio==='High'?'amber':'gray'}">${t.prio}</span>
+        </div>
+        <span class="id">${t.id.replace('-','–')}</span>
+      </div>
+      <div class="h1" style="font-size:30px;margin:14px 0 8px">${t.issue}</div>
+      <div class="muted">opened ${t.opened} · last update ${t.upd}</div>
+      <div class="detail-flow">${flow}</div>
+      <div class="flow-bar"><i></i></div>
+      <div class="meta-grid">
+        <div class="meta"><div class="k">Customer</div><div class="v">${t.cust}<small>${t.addr}</small></div></div>
+        <div class="meta"><div class="k">Plan</div><div class="v">${t.plan}<small>Member since ${t.since}</small></div></div>
+        <div class="meta"><div class="k">Unit</div><div class="v">${t.unitName}<small>${t.unit.replace('-','–')}</small></div></div>
+        <div class="meta"><div class="k">Health score</div><div class="v"><span class="hs" style="color:${scoreColor(t.health)}">${t.health}</span><small>${t.hstate}</small></div></div>
+      </div>
+    </div>`;
+}
+document.querySelectorAll('#disp-tabs .tab').forEach(tab=>tab.addEventListener('click',()=>{
+  document.querySelectorAll('#disp-tabs .tab').forEach(x=>x.classList.remove('active'));
+  tab.classList.add('active'); dispFilter=tab.dataset.f;
+  if(!tickets.some(t=>t.id===selTicket && (dispFilter==='all'||t.state===dispFilter))){
+    const first = tickets.find(t=>dispFilter==='all'||t.state===dispFilter); if(first) selTicket=first.id;
+  }
+  renderDispatch(); selectTicket(selTicket);
+}));
+
+/* Inventory */
+let invFilter='all';
+function renderInv(){
+  const rows = inventory.filter(r=>invFilter==='all'||r.cat===invFilter);
+  $('#inv-body').innerHTML = rows.map(r=>`
+    <tr data-sku="${r.sku}">
+      <td><span class="id">${r.sku}</span></td>
+      <td>${r.item}</td>
+      <td class="muted">${r.cat}</td>
+      <td class="muted">${r.loc}</td>
+      <td class="tnum">${r.oh}</td>
+      <td class="tnum muted">${r.rs}</td>
+      <td class="tnum" style="${r.low?'color:var(--amber);font-weight:600':''}">${r.av}</td>
+      <td class="tnum muted">${r.re}</td>
+    </tr>`).join('');
+}
+document.querySelectorAll('#inv-chips .chip').forEach(c=>c.addEventListener('click',()=>{
+  document.querySelectorAll('#inv-chips .chip').forEach(x=>x.classList.remove('active'));
+  c.classList.add('active'); invFilter=c.dataset.c; renderInv();
+}));
+
+/* Units */
+let selUnit='KH-A01307';
+function renderUnits(){
+  $('#units-body').innerHTML = units.map(u=>`
+    <div class="unit-row ${u.id===selUnit?'sel':''}" onclick="selectUnit('${u.id}')">
+      <span class="status-dot ${u.dot}"></span>
+      <div><div class="u-id">${u.id.replace('-','–')}</div><div class="u-meta">${u.cust} · ${u.status}</div></div>
+      <span class="u-score" style="color:${scoreColor(u.score)}">${u.score}</span>
+    </div>`).join('');
+}
+function selectUnit(id){
+  selUnit=id; renderUnits();
+  const u=units.find(x=>x.id===id);
+  $('#units-detail').innerHTML=`
+    <div style="padding-top:6px">
+      <div class="tags" style="display:flex;gap:8px;margin-bottom:18px">
+        ${u.tags.map(([t,c])=>`<span class="pill ${c}">${t}</span>`).join('')}
+      </div>
+      <div class="h1" style="font-size:30px;line-height:1.1">${u.model}</div>
+      <div class="muted" style="margin:12px 0 22px">${u.cust} · ${u.addr}</div>
+      <div class="meta-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="meta"><div class="k">Health score</div><div class="v"><span class="hs" style="color:${scoreColor(u.score)}">${u.score}</span><small>${u.score>=90?'nominal':u.score>=75?'watch':'needs repair'}</small></div></div>
+        <div class="meta"><div class="k">MRR</div><div class="v">$${u.mrr}<small>${u.plan}</small></div></div>
+        <div class="meta"><div class="k">Installed</div><div class="v">${u.installed}<small>${u.ton} ton</small></div></div>
+      </div>
+      <div style="font-size:18px;font-weight:600;margin:28px 0 14px">Lifecycle</div>
+      <div class="panel" style="padding:18px">
+        <svg viewBox="0 0 600 120" preserveAspectRatio="none" style="width:100%;height:120px">
+          <defs><linearGradient id="lc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34c759" stop-opacity=".3"/><stop offset="1" stop-color="#34c759" stop-opacity="0"/></linearGradient></defs>
+          <path d="M0,30 C100,28 160,40 240,55 C320,70 380,60 460,72 C520,82 560,90 600,95" fill="none" stroke="#34c759" stroke-width="2.5"/>
+          <path d="M0,30 C100,28 160,40 240,55 C320,70 380,60 460,72 C520,82 560,90 600,95 L600,120 L0,120 Z" fill="url(#lc)"/>
+        </svg>
+      </div>
+    </div>`;
+}
+
+/* Repair — drag & drop between phases */
+kanban.forEach((col,ci)=>col.cards.forEach((c,k)=>{ c.uid = c.uid || `k${ci}-${k}-${c.id}`; }));
+let dragUid=null;
+function renderKanban(){
+  $('#kanban').innerHTML = kanban.map((col,ci)=>`
+    <div class="col" data-col="${ci}">
+      <div class="col-head"><div><div class="ct">${col.title}</div><div class="cd">${col.desc}</div></div><div class="cn">${col.cards.length}</div></div>
+      <div class="col-body" data-col="${ci}">
+        ${col.cards.length ? col.cards.map(c=>`
+          <div class="kcard" draggable="true" data-uid="${c.uid}">
+            <div class="kid">${c.id.replace('-','–')}</div>
+            <div class="ktitle">${c.t}</div>
+            <div class="krow"><span class="ka ${c.av}">${c.wi}</span><span class="kname">${c.who}</span><span class="kage">${c.age}</span></div>
+            <div class="keta">ETA ${c.today?`<b>${c.eta}</b>`:c.eta}</div>
+          </div>`).join('') : `<div class="col-empty">Drop a unit here</div>`}
+      </div>
+    </div>`).join('');
+  wireKanbanDnD();
+}
+function findCard(uid){
+  for(let ci=0;ci<kanban.length;ci++){
+    const k = kanban[ci].cards.findIndex(c=>c.uid===uid);
+    if(k>-1) return {ci,k,card:kanban[ci].cards[k]};
+  }
+  return null;
+}
+function wireKanbanDnD(){
+  document.querySelectorAll('#kanban .kcard').forEach(el=>{
+    el.addEventListener('dragstart',e=>{ dragUid=el.dataset.uid; el.classList.add('dragging');
+      e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',dragUid); });
+    el.addEventListener('dragend',()=>{ el.classList.remove('dragging'); dragUid=null;
+      document.querySelectorAll('#kanban .col').forEach(c=>c.classList.remove('drag-over')); });
+  });
+  document.querySelectorAll('#kanban .col').forEach(col=>{
+    col.addEventListener('dragover',e=>{ e.preventDefault(); e.dataTransfer.dropEffect='move'; col.classList.add('drag-over'); });
+    col.addEventListener('dragleave',e=>{ if(!col.contains(e.relatedTarget)) col.classList.remove('drag-over'); });
+    col.addEventListener('drop',e=>{
+      e.preventDefault(); col.classList.remove('drag-over');
+      const target=+col.dataset.col, found=findCard(dragUid);
+      if(!found || found.ci===target) return;
+      kanban[found.ci].cards.splice(found.k,1);
+      kanban[target].cards.push(found.card);
+      renderKanban();
+    });
+  });
+}
+
+/* ERP */
+function renderErp(){
+  $('#erp-body').innerHTML = accounts.map(a=>`
+    <tr data-cust="${a.cust}">
+      <td style="font-weight:500">${a.cust}</td>
+      <td class="muted">${a.site}</td>
+      <td><span class="pill ${a.planc}">${a.plan}</span></td>
+      <td class="tnum">${a.units}</td>
+      <td class="muted">${a.since}</td>
+      <td><span class="pill ${a.sc}">${a.status}</span></td>
+    </tr>`).join('');
+}
+
+/* ---------------- SEARCH ---------------- */
+const searchInput = document.querySelector('.search input');
+const srBox = $('#search-results');
+let srResults = [], srActive = -1;
+
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function hl(text, q){
+  const t = esc(text);
+  if(!q) return t;
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if(i<0) return t;
+  return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length));
+}
+const ICONS = {
+  ticket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 3v18"/><path d="M5 4h11l-2 4 2 4H5"/></svg>',
+  unit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>',
+  customer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+  sku:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5"/></svg>'
+};
+
+function buildIndex(q){
+  const ql = q.toLowerCase();
+  const match = (...fields)=>fields.some(f=>f && f.toLowerCase().includes(ql));
+  const out = {Tickets:[],Units:[],Customers:[],Inventory:[]};
+  tickets.forEach(t=>{ if(match(t.id,t.issue,t.cust,t.unit,t.tech))
+    out.Tickets.push({type:'ticket',id:t.id,title:`${t.issue}`,sub:`${t.id.replace('-','–')} · ${t.cust}`,
+      tag:`<span class="pill ${t.prio==='Critical'?'red':t.prio==='High'?'amber':'gray'}">${t.prio}</span>`,q}); });
+  units.forEach(u=>{ if(match(u.id,u.cust,u.model,u.status))
+    out.Units.push({type:'unit',id:u.id,title:u.model,sub:`${u.id.replace('-','–')} · ${u.cust}`,
+      tag:`<span class="u-score" style="font-size:13px;color:${scoreColor(u.score)}">${u.score}</span>`,q}); });
+  accounts.forEach(a=>{ if(match(a.cust,a.site,a.plan))
+    out.Customers.push({type:'customer',id:a.cust,title:a.cust,sub:a.site,
+      tag:`<span class="pill ${a.sc}">${a.status}</span>`,q}); });
+  inventory.forEach(r=>{ if(match(r.sku,r.item,r.cat))
+    out.Inventory.push({type:'sku',id:r.sku,title:r.item,sub:`${r.sku} · ${r.loc}`,
+      tag:`<span class="muted tnum">${r.av} avail</span>`,q}); });
+  return out;
+}
+
+function renderSearch(q){
+  if(!q.trim()){ srBox.classList.remove('open'); srResults=[]; return; }
+  const groups = buildIndex(q.trim());
+  srResults = []; let html='';
+  Object.entries(groups).forEach(([name,items])=>{
+    if(!items.length) return;
+    html += `<div class="sr-group">${name}</div>`;
+    items.slice(0,5).forEach(it=>{
+      const idx = srResults.length; srResults.push(it);
+      html += `<div class="sr-item" data-i="${idx}" onclick="pickResult(${idx})">
+        <span class="sr-ico">${ICONS[it.type]}</span>
+        <span class="sr-main"><span class="sr-title">${hl(it.title,it.q)}</span><span class="sr-sub">${hl(it.sub,it.q)}</span></span>
+        <span class="sr-tag">${it.tag}</span></div>`;
+    });
+  });
+  if(!srResults.length) html = `<div class="sr-empty">No matches for “${esc(q.trim())}”</div>`;
+  srBox.innerHTML = html; srBox.classList.add('open'); srActive=-1;
+}
+
+function flashRow(selector){
+  const row = document.querySelector(selector);
+  if(row){ row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+    row.scrollIntoView({block:'center',behavior:'smooth'}); }
+}
+function pickResult(i){
+  const it = srResults[i]; if(!it) return;
+  closeSearch(true);
+  if(it.type==='ticket'){ dispFilter='all';
+    document.querySelectorAll('#disp-tabs .tab').forEach(x=>x.classList.toggle('active',x.dataset.f==='all'));
+    go('dispatch'); renderDispatch(); selectTicket(it.id); }
+  else if(it.type==='unit'){ go('units'); selectUnit(it.id); }
+  else if(it.type==='customer'){ go('erp'); setTimeout(()=>flashRow(`#erp-body tr[data-cust="${it.id}"]`),120); }
+  else if(it.type==='sku'){ invFilter='all';
+    document.querySelectorAll('#inv-chips .chip').forEach(x=>x.classList.toggle('active',x.dataset.c==='all'));
+    go('inventory'); renderInv(); setTimeout(()=>flashRow(`#inv-body tr[data-sku="${CSS.escape(it.id)}"]`),120); }
+}
+function setActive(n){
+  const items=[...srBox.querySelectorAll('.sr-item')]; if(!items.length) return;
+  srActive=(n+items.length)%items.length;
+  items.forEach((el,k)=>el.classList.toggle('active',k===srActive));
+  items[srActive].scrollIntoView({block:'nearest'});
+}
+function closeSearch(clear){ srBox.classList.remove('open'); if(clear){searchInput.value='';srResults=[];srActive=-1;} }
+
+searchInput.addEventListener('input',e=>renderSearch(e.target.value));
+searchInput.addEventListener('focus',e=>{ if(e.target.value.trim()) renderSearch(e.target.value); });
+searchInput.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();setActive(srActive+1);}
+  else if(e.key==='ArrowUp'){e.preventDefault();setActive(srActive-1);}
+  else if(e.key==='Enter'){ if(srResults.length) pickResult(srActive<0?0:srActive); }
+  else if(e.key==='Escape'){ closeSearch(true); searchInput.blur(); }
+});
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); searchInput.focus(); searchInput.select(); }
+});
+document.addEventListener('click',e=>{ if(!e.target.closest('.search')) closeSearch(false); });
+
+/* init */
+renderDispatch(); selectTicket('T-58217');
+renderInv(); renderUnits(); selectUnit('KH-A01307'); renderKanban(); renderErp();
+</script>
+</body>
+</html>
